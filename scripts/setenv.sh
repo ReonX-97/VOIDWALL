@@ -8,9 +8,9 @@ NC='\033[0m' # No Color
 echo -e "${BLUE}Setting up environment variables...${NC}"
 
 # Export environment variables
-export REDIS_HOST=redis-18210.c321.us-east-1-2.ec2.cloud.redislabs.com
-export REDIS_PORT=18210
-export REDIS_PASSWORD=JPPcx1cf6Sy8dYV2I2jMROBvWYJL3CPO
+export REDIS_HOST=redis-9456.c321.us-east-1-1.ec2.cloud.redislabs.com
+export REDIS_PORT=9456
+export REDIS_PASSWORD=your-password
 
 export GRPC_PORT=50051
 export FLASK_REST_PORT=8081
