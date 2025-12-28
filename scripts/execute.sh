@@ -64,7 +64,7 @@ echo ""
 
 # Give the gRPC server time to fully initialize
 echo -e "${YELLOW}Waiting 30 seconds for gRPC server to fully initialize...${NC}"
-for i in {30..1}; do
+for i in {10..1}; do
     sleep 1
 done
 echo -e "\n"
@@ -72,7 +72,7 @@ echo -e "\n"
 # Start Java Gateway
 echo -e "${BLUE}Starting Java Gateway...${NC}"
 cd "$PROJECT_ROOT/gateway"
-./mvnw clean spring-boot:run -Dspring-boot.run.jvmArguments="-Djava.net.preferIPv4Stack=true" &
+java -Djava.net.preferIPv4Stack=true -jar target/ai-security-gateway-1.0.0.jar &
 JAVA_PID=$!
 echo -e "${GREEN}✓ Java Gateway started (PID: $JAVA_PID)${NC}"
 echo ""

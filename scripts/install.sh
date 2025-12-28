@@ -75,7 +75,7 @@ echo "Upgrading pip..."
 .virtualenv/bin/pip3 install --upgrade pip
 
 echo "Installing Python dependencies..."
-.virtualenv/bin/pip3 install -r requirements.txt
+.virtualenv/bin/pip3 install --force-reinstall --no-cache-dir -r requirements.txt
 
 echo -e "${GREEN}✓ Python backend installed successfully${NC}\n"
 
@@ -87,10 +87,10 @@ echo "================================"
 cd "$PROJECT_ROOT/gateway"
 
 echo "Cleaning and compiling Maven project..."
-./mvnw clean compile
+mvn clean compile
 
 echo "Installing Maven project..."
-./mvnw install -DskipTests
+mvn install -DskipTests
 
 echo -e "${GREEN}✓ Java gateway installed successfully${NC}\n"
 
