@@ -1,0 +1,67 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# ===========================
+# Shell Scripts (Unix LF)
+# ===========================
+*.sh text eol=lf
+scripts/*.sh text eol=lf
+
+# ===========================
+# Maven Wrapper (Platform-specific)
+# ===========================
+gateway/mvnw text eol=lf
+gateway/mvnw.cmd text eol=crlf
+gateway/*.cmd text eol=crlf
+
+# ===========================
+# Source Code
+# ===========================
+*.java text diff=java
+*.py text diff=python
+*.js text
+*.css text
+*.html text
+*.xml text
+*.yaml text
+*.yml text
+*.json text
+*.proto text
+
+# ===========================
+# Configuration Files
+# ===========================
+*.properties text
+*.conf text
+*.config text
+*.ini text
+.env* text
+.gitignore text
+.gitattributes text
+
+# ===========================
+# Documentation
+# ===========================
+*.md text
+*.txt text
+README text
+LICENSE text
+
+# ===========================
+# Binary Files
+# ===========================
+*.jar binary
+*.class binary
+*.so binary
+*.dylib binary
+*.exe binary
+*.dll binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.tgz binary

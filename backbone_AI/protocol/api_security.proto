@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+// ADD THIS LINE TO MATCH JAVA
+package com.secure.gateway.grpc;
+
+option java_package = "com.secure.gateway.grpc";
+option java_outer_classname = "SecurityProto";
+
+service SecurityService {
+  rpc AnalyzeRequest (RequestPayload) returns (RiskAssessment);
+}
+
+message RequestPayload {
+  string method = 1;
+  string url = 2;
+  string body = 3;
+  string ip_address = 4;
+}
+
+message RiskAssessment {
+  enum RiskLevel {
+    SAFE = 0;
+    SUSPICIOUS = 1;
+    MALICIOUS = 2;
+  }
+  RiskLevel risk_level = 1;
+  string reason = 2;
+  float confidence_score = 3;
+}

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Security Gateway - Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div>
+                    <h1>
+                        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        AI Security Gateway
+                    </h1>
+                    <p class="subtitle">Intelligent API Security & Route Management</p>
+                </div>
+                <button id="toggleAutoRefresh" class="btn-auto-refresh" title="Toggle Auto-Refresh">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                    </svg>
+                    <span>Auto-Refresh: OFF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+        <button class="tab active" data-tab="threats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            Live Threats
+        </button>
+        <button class="tab" data-tab="models">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            AI Models
+        </button>
+        <button class="tab" data-tab="routes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+            Routes
+        </button>
+        <button class="tab" data-tab="blacklist">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            IP Blacklist
+        </button>
+    </nav>
+
+    <!-- Live Threats Tab Content -->
+    <main id="threats-tab" class="tab-content active">
+        <!-- Security Statistics -->
+        <section class="stats-section">
+            <div class="stat-card stat-card-danger">
+                <span class="stat-label">Threats Detected</span>
+                <span class="stat-value" id="threatsDetected">0</span>
+            </div>
+            <div class="stat-card stat-card-success">
+                <span class="stat-label">Safety Index</span>
+                <span class="stat-value" id="safetyIndex">100%</span>
+            </div>
+            <div class="stat-card stat-card-info">
+                <span class="stat-label">Total Requests</span>
+                <span class="stat-value" id="totalRequests">0</span>
+            </div>
+            <div class="stat-card stat-card-warning">
+                <span class="stat-label">Threat Rate</span>
+                <span class="stat-value" id="threatRate">0%</span>
+            </div>
+        </section>
+
+        <!-- Live Threats Table -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2>
+                    <span class="live-indicator"></span>
+                    Live Threat Feed
+                </h2>
+                <div class="action-buttons">
+                    <button id="refreshThreatsBtn" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                        </svg>
+                        Refresh
+                    </button>
+                    <button id="clearThreatsBtn" class="btn btn-warning">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        Clear Logs
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="threatsTable" class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>IP Address</th>
+                        <th>Method</th>
+                        <th>URL</th>
+                        <th>Threat Type</th>
+                        <th>Confidence</th>
+                        <th>Payload Preview</th>
+                    </tr>
+                    </thead>
+                    <tbody id="threatsTableBody">
+                    <!-- Threats will be inserted here -->
+                    </tbody>
+                </table>
+                <div id="threatsEmptyState" class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <p>No threats detected</p>
+                    <p class="empty-subtitle">Your system is secure</p>
+                </div>
+                <div id="threatsLoadingState" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading threat data...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AI Models Tab Content -->
+    <main id="models-tab" class="tab-content">
+        <!-- Model Statistics -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <span class="stat-label">Total Models</span>
+                <span class="stat-value" id="totalModels">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Active Models</span>
+                <span class="stat-value" id="activeModels">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Cached Models</span>
+                <span class="stat-value" id="cachedModels">0</span>
+            </div>
+        </section>
+
+        <!-- Add Model Section -->
+        <section class="add-section">
+            <div class="section-header">
+                <h2>Add New AI Model</h2>
+                <button class="btn btn-secondary" id="toggleModelForm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 5v14m-7-7h14"/>
+                    </svg>
+                    Show Form
+                </button>
+            </div>
+            <form id="addModelForm" class="add-form" style="display: none;">
+                <div class="form-group">
+                    <label for="modelId">Model ID *</label>
+                    <input type="text" id="modelId" placeholder="e.g., xss-detector" required>
+                </div>
+                <div class="form-group">
+                    <label for="modelName">Model Name *</label>
+                    <input type="text" id="modelName" placeholder="e.g., XSS Attack Detector" required>
+                </div>
+                <div class="form-group">
+                    <label for="modelPath">Model Path (HuggingFace) *</label>
+                    <input type="text" id="modelPath" placeholder="e.g., your-org/xss-detector" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskType">Task Type *</label>
+                    <select id="taskType" required>
+                        <option value="text-classification">Text Classification</option>
+                        <option value="token-classification">Token Classification</option>
+                        <option value="ner">Named Entity Recognition</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="threshold">Detection Threshold *</label>
+                    <input type="number" id="threshold" step="0.01" min="0" max="1" placeholder="e.g., 0.8" value="0.8" required>
+                </div>
+                <div class="form-group">
+                    <label for="maliciousLabel">Malicious Label *</label>
+                    <input type="text" id="maliciousLabel" placeholder="e.g., MALICIOUS, LABEL_1" required>
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="modelDescription">Description</label>
+                    <textarea id="modelDescription" rows="3" placeholder="Describe what this model detects..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 5v14m-7-7h14"/>
+                        </svg>
+                        Add Model
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelModelForm">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Models Table -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2>Configured AI Models</h2>
+                <div class="action-buttons">
+                    <button id="refreshModelsBtn" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                        </svg>
+                        Refresh
+                    </button>
+                    <button id="clearModelCacheBtn" class="btn btn-warning">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        Clear Cache
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="modelsTable" class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Model Name</th>
+                        <th>Model Path</th>
+                        <th>Task Type</th>
+                        <th>Threshold</th>
+                        <th>Malicious Label</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="modelsTableBody">
+                    <!-- Models will be inserted here -->
+                    </tbody>
+                </table>
+                <div id="modelsEmptyState" class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4m0-4h.01"/>
+                    </svg>
+                    <p>No AI models configured</p>
+                    <p class="empty-subtitle">Click "Show Form" to add your first model</p>
+                </div>
+                <div id="modelsLoadingState" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading models...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Routes Tab Content -->
+    <main id="routes-tab" class="tab-content">
+        <!-- Routes Statistics -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <span class="stat-label">Total Routes</span>
+                <span class="stat-value" id="totalRoutes">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Enabled Routes</span>
+                <span class="stat-value" id="enabledRoutes">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Disabled Routes</span>
+                <span class="stat-value" id="disabledRoutes">0</span>
+            </div>
+        </section>
+
+        <!-- Add Route Section -->
+        <section class="add-section">
+            <div class="section-header">
+                <h2>Add New Route</h2>
+                <button class="btn btn-secondary" id="toggleRouteForm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 5v14m-7-7h14"/>
+                    </svg>
+                    Show Form
+                </button>
+            </div>
+            <form id="addRouteForm" class="add-form" style="display: none;">
+                <div class="form-group">
+                    <label for="routeId">Route ID *</label>
+                    <input type="text" id="routeId" placeholder="e.g., nasa-api" required>
+                </div>
+                <div class="form-group">
+                    <label for="routeUri">Target URI *</label>
+                    <input type="text" id="routeUri" placeholder="e.g., https://api.nasa.gov" required>
+                </div>
+                <div class="form-group">
+                    <label for="routePath">Path Pattern *</label>
+                    <input type="text" id="routePath" placeholder="e.g., /nasa-api/**" required>
+                </div>
+                <div class="form-group">
+                    <label for="routeMethod">HTTP Method (Optional)</label>
+                    <select id="routeMethod">
+                        <option value="">Any</option>
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                        <option value="PATCH">PATCH</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="routeStripPrefix">Strip Prefix</label>
+                    <input type="number" id="routeStripPrefix" placeholder="e.g., 1" min="0" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="routeOrder">Order</label>
+                    <input type="number" id="routeOrder" placeholder="0" value="0">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 5v14m-7-7h14"/>
+                        </svg>
+                        Add Route
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="cancelRouteForm">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Routes Table -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2>Gateway Routes</h2>
+                <div class="action-buttons">
+                    <button id="refreshRoutesBtn" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="routesTable" class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Route ID</th>
+                        <th>Target URI</th>
+                        <th>Predicates</th>
+                        <th>Filters</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="routesTableBody">
+                    <!-- Routes will be inserted here -->
+                    </tbody>
+                </table>
+                <div id="routesEmptyState" class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4m0-4h.01"/>
+                    </svg>
+                    <p>No routes configured</p>
+                    <p class="empty-subtitle">Click "Show Form" to add your first route</p>
+                </div>
+                <div id="routesLoadingState" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading routes...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Blacklist Tab Content -->
+    <main id="blacklist-tab" class="tab-content">
+        <!-- Blacklist Statistics -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <span class="stat-label">Total Blacklisted</span>
+                <span class="stat-value" id="totalBlacklisted">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Default TTL</span>
+                <span class="stat-value" id="defaultTtl">3600s</span>
+            </div>
+        </section>
+
+        <!-- Add IP Section -->
+        <section class="add-section">
+            <h2>Add IP to Blacklist</h2>
+            <form id="addIpForm" class="add-form">
+                <div class="form-group">
+                    <label for="ipAddress">IP Address *</label>
+                    <input type="text" id="ipAddress" placeholder="e.g., 192.168.1.100 or 2001:0db8::1" required>
+                </div>
+                <div class="form-group">
+                    <label for="ttl">TTL (seconds)</label>
+                    <input type="number" id="ttl" placeholder="Leave empty for default" min="1">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 5v14m-7-7h14"/>
+                    </svg>
+                    Add to Blacklist
+                </button>
+            </form>
+        </section>
+
+        <!-- Blacklist Table -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2>Blacklisted IP Addresses</h2>
+                <div class="action-buttons">
+                    <button id="refreshBlacklistBtn" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                        </svg>
+                        Refresh
+                    </button>
+                    <button id="clearAllBtn" class="btn btn-danger">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="blacklistTable" class="data-table">
+                    <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>TTL (seconds)</th>
+                        <th>Expires In</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="blacklistTableBody">
+                    <!-- IPs will be inserted here -->
+                    </tbody>
+                </table>
+                <div id="blacklistEmptyState" class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4m0-4h.01"/>
+                    </svg>
+                    <p>No blacklisted IP addresses</p>
+                </div>
+                <div id="blacklistLoadingState" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading blacklist...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+</div>
+
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>
